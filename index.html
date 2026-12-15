@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudline: Ceylon tea by altitude</title>
+<meta name="description" content="Six single-region Ceylon teas, packed in order of altitude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mist:#E3EAE5;
+    --fog:#F5F8F6;
+    --leaf:#1E3A31;
+    --leaf-deep:#162C25;
+    --ridge:#4C7564;
+    --sage:#9DB5A8;
+    --ink:#17231E;
+    --liquor:#985019;
+    --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+    --body:"Spectral", Georgia, serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--fog);color:var(--ink);font-family:var(--body);font-size:1.125rem;line-height:1.7;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04;letter-spacing:-0.012em;font-stretch:118%}
+  a{color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--ridge);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(1.25rem,4vw,3rem)}
+
+  /* Header */
+  .site-head{background:var(--mist)}
+  .site-head .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;padding-bottom:1.5rem}
+  .mark{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:1.2rem;text-decoration:none}
+  .mark svg{width:28px;height:28px}
+  .site-nav{display:flex;gap:1.75rem}
+  .site-nav a{font-family:var(--display);font-size:.95rem;text-decoration:none}
+  .site-nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+  /* Hero */
+  .hero{background:var(--mist);padding-top:clamp(2rem,6vw,4.5rem)}
+  .hero h1{font-size:clamp(2.6rem,7vw,6.25rem);max-width:14ch}
+  .hero-lede{display:flex;flex-wrap:wrap;gap:1.5rem 3rem;align-items:flex-end;justify-content:space-between;margin-top:1.75rem}
+  .hero-lede p{max-width:46ch;font-size:1.2rem}
+  .actions{display:flex;gap:.75rem;flex-wrap:wrap}
+  .btn{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;text-decoration:none;padding:.85rem 1.4rem;border-radius:999px;border:2px solid var(--leaf);transition:background .2s,color .2s}
+  .btn-solid{background:var(--leaf);color:var(--fog)}
+  .btn-solid:hover{background:var(--leaf-deep)}
+  .btn-line:hover{background:var(--leaf);color:var(--fog)}
+
+  .hill{position:relative;margin-top:clamp(1.5rem,4vw,3rem)}
+  .hill svg{display:block;width:100%;height:auto;cursor:crosshair}
+  .contour line{stroke:var(--leaf);stroke-opacity:.16;stroke-dasharray:3 6}
+  .contour text{font-family:var(--display);font-size:13px;fill:var(--leaf);fill-opacity:.55}
+  .ridge-line{fill:none;stroke:var(--leaf);stroke-width:2.5}
+  .hill-fill{opacity:1}
+  .reading line{stroke:var(--leaf);stroke-width:1.5;stroke-dasharray:2 5}
+  .reading circle.dot{fill:var(--fog);stroke:var(--leaf);stroke-width:3}
+  .reading circle.halo{fill:var(--liquor);fill-opacity:.25;transition:fill .5s}
+
+  /* Tasting panel */
+  .panel{background:rgba(245,248,246,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:20px;padding:1.5rem 1.6rem 1.4rem;box-shadow:0 1px 0 rgba(30,58,49,.08),0 18px 40px -24px rgba(30,58,49,.45)}
+  .panel-top{display:flex;gap:1.1rem;align-items:center}
+  .cup{flex:none;width:84px;height:84px;border-radius:50%;background:#fff;padding:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.06),0 2px 6px rgba(30,58,49,.18)}
+  .liquor{display:block;width:100%;height:100%;border-radius:50%;background:var(--liquor);box-shadow:inset 0 4px 10px rgba(0,0,0,.35);position:relative;transition:background-color .6s ease}
+  .liquor::after{content:"";position:absolute;left:18%;top:16%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.28);transform:rotate(-24deg)}
+  .panel h2{font-size:1.9rem}
+  .panel .band{font-family:var(--display);font-size:.95rem;color:var(--ridge);margin-top:.25rem}
+  .panel .notes{margin-top:1rem;font-size:1.05rem;line-height:1.6;min-height:5em}
+  .brew{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(30,58,49,.14)}
+  .brew dt{font-family:var(--display);font-size:.8rem;color:var(--ridge)}
+  .brew dd{font-family:var(--display);font-weight:600;font-size:1.05rem}
+
+  @media (min-width:1000px){
+    .panel{position:absolute;left:0;top:0;width:min(380px,34%)}
+  }
+  @media (max-width:999px){
+    .panel{margin:0 0 1.25rem}
+  }
+
+  /* Altimeter controls */
+  .altimeter{background:var(--leaf);color:var(--fog);padding:1.5rem 0 2.25rem}
+  .alt-row{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center}
+  .alt-read label{display:block;font-family:var(--display);font-size:.9rem;color:var(--sage)}
+  .alt-read output{display:block;font-family:var(--display);font-stretch:125%;font-weight:700;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums;min-width:6.2ch}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#4A1C0E,#985019 55%,#C99A45)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#4A1C0E,#985019 55%,#C99A45)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--fog);border:4px solid var(--sage)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--fog);border:4px solid var(--sage)}
+  input[type=range]:focus-visible{outline-color:var(--sage)}
+  .regions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+  .regions button{background:transparent;border:1.5px solid rgba(157,181,168,.5);border-radius:999px;padding:.4rem .95rem;font-family:var(--display);font-size:.92rem;color:var(--fog);transition:background .2s,border-color .2s}
+  .regions button:hover{border-color:var(--sage)}
+  .regions button[aria-pressed="true"]{background:var(--fog);color:var(--leaf);border-color:var(--fog)}
+
+  /* The box */
+  .box{padding:clamp(4rem,9vw,7.5rem) 0}
+  .box .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2rem,6vw,6rem)}
+  .box h2{font-size:clamp(2.1rem,4.2vw,3.4rem)}
+  .box-intro p{margin-top:1.25rem;max-width:40ch}
+  .box-intro .aside{font-style:italic;color:var(--ridge)}
+  .ladder{list-style:none;border-top:2px solid var(--leaf)}
+  .ladder li{display:grid;grid-template-columns:8.5rem 1fr 2.75rem;gap:1.25rem;align-items:center;padding:1.15rem 0;border-bottom:1px solid rgba(30,58,49,.15)}
+  .ladder .elev{font-family:var(--display);font-weight:600;font-size:.98rem;font-variant-numeric:tabular-nums}
+  .ladder h3{font-size:1.3rem;font-stretch:110%}
+  .ladder p{font-size:1rem;line-height:1.5;color:#3b4a43;margin-top:.15rem}
+  .swatch{width:2.75rem;height:2.75rem;border-radius:50%;border:5px solid #fff;box-shadow:0 1px 4px rgba(30,58,49,.25)}
+
+  /* Tasting order */
+  .method{background:var(--mist);padding:clamp(4rem,9vw,7rem) 0}
+  .method h2{font-size:clamp(2.1rem,4.2vw,3.4rem);max-width:18ch}
+  .steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,4vw,3.5rem);margin-top:3rem}
+  .steps li{counter-increment:step}
+  .steps li::before{content:counter(step);display:block;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:4rem;line-height:1;color:var(--ridge);margin-bottom:.75rem}
+  .steps h3{font-size:1.35rem;font-stretch:110%;margin-bottom:.5rem}
+
+  /* Order */
+  .order{background:var(--leaf);color:var(--fog);padding:clamp(4rem,9vw,7rem) 0}
+  .order .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2.5rem;align-items:end}
+  .order h2{font-size:clamp(2.1rem,4.6vw,3.8rem)}
+  .order p{margin-top:1rem;max-width:44ch;color:var(--mist)}
+  .price{font-family:var(--display);font-stretch:125%;font-weight:700;font-size:2.6rem;line-height:1}
+  .price small{display:block;font-size:.95rem;font-stretch:100%;font-weight:400;color:var(--sage);margin-top:.5rem}
+  .order-cta{display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start}
+  .order .btn-solid{background:var(--fog);color:var(--leaf);border-color:var(--fog)}
+  .order .btn-solid:hover{background:var(--mist)}
+
+  .site-foot{background:var(--leaf-deep);color:var(--sage);font-size:.95rem;padding:2rem 0}
+  .site-foot .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  @media (max-width:860px){
+    .box .wrap,.order .wrap{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .site-nav{gap:1rem}
+    .site-nav a:not(:last-child){display:none}
+  }
+  @media (max-width:560px){
+    .alt-row{grid-template-columns:1fr;gap:.5rem}
+    .ladder li{grid-template-columns:1fr 2.5rem}
+    .ladder .elev{grid-column:1 / -1}
+    .brew{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Cloudline home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 22 L10 12 L14 16 L20 6 L26 22 Z" fill="#1E3A31"/><path d="M4 9h7M15 4h6" stroke="#4C7564" stroke-width="2" stroke-linecap="round"/></svg>
+      Cloudline
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#box">The six teas</a>
+      <a href="#method">How to taste</a>
+      <a href="#order">Order</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <h1 id="hero-title">Climb the island, one cup at a time.</h1>
+      <div class="hero-lede">
+        <p>Ceylon tea changes with every few hundred metres of hillside. Our box holds six single-region teas, packed in order of altitude, from the hot southern lowlands to the cold slopes above Nuwara Eliya.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#order">Order the box</a>
+          <a class="btn btn-line" href="#box">See the six teas</a>
+        </div>
+      </div>
+
+      <div class="hill">
+        <aside class="panel" aria-live="polite" aria-label="Tea at this altitude">
+          <div class="panel-top">
+            <div class="cup" aria-hidden="true"><span class="liquor" id="liquor"></span></div>
+            <div>
+              <h2 id="r-name">Uva</h2>
+              <p class="band" id="r-band">1,200 to 1,500 m</p>
+            </div>
+          </div>
+          <p class="notes" id="r-notes"></p>
+          <dl class="brew">
+            <div><dt>Water</dt><dd id="r-water"></dd></div>
+            <div><dt>Steep</dt><dd id="r-steep"></dd></div>
+            <div><dt>Milk</dt><dd id="r-milk"></dd></div>
+          </dl>
+        </aside>
+        <svg id="hill-svg" viewBox="0 0 1200 520" role="img" aria-label="Hillside profile from sea level to 2,200 metres. Click to set the altitude.">
+          <defs>
+            <pattern id="rows" width="16" height="11" patternUnits="userSpaceOnUse">
+              <path d="M0 9 Q8 3 16 9" fill="none" stroke="#2C5244" stroke-width="2" stroke-linecap="round"/>
+            </pattern>
+          </defs>
+          <path id="back2" fill="#C5D4CB"/>
+          <path id="back1" fill="#9DB5A8" fill-opacity=".75"/>
+          <g class="contour" id="contours"></g>
+          <path id="hill-fill" class="hill-fill" fill="#1E3A31"/>
+          <path id="hill-rows" fill="url(#rows)" opacity=".9"/>
+          <path id="ridge" class="ridge-line"/>
+          <g class="reading" id="reading" opacity="0">
+            <line id="read-line" x1="0" x2="0" y1="0" y2="0"/>
+            <circle class="halo" id="halo" r="20"/>
+            <circle class="dot" id="dot" r="8"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="altimeter">
+      <div class="wrap">
+        <div class="alt-row">
+          <div class="alt-read">
+            <label for="alt">Altitude</label>
+            <output id="alt-out" for="alt">1,350 m</output>
+          </div>
+          <input type="range" id="alt" min="100" max="2200" step="10" value="1350" aria-describedby="alt-out">
+        </div>
+        <div class="regions" id="regions" role="group" aria-label="Jump to a region"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box" id="box" aria-labelledby="box-title">
+    <div class="wrap">
+      <div class="box-intro">
+        <h2 id="box-title">Six tins, stacked by height.</h2>
+        <p>Each tin comes from one region and one season's best picking. The higher the garden, the slower the leaf grows, and the lighter and more fragrant the cup becomes.</p>
+        <p class="aside">The lowest tea is the strongest. The highest is the most delicate.</p>
+      </div>
+      <ol class="ladder" id="ladder" reversed></ol>
+    </div>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <h2 id="method-title">Taste from the bottom of the hill to the top.</h2>
+      <ol class="steps">
+        <li>
+          <h3>Start low</h3>
+          <p>Brew Ruhuna first. Its malt and body set a baseline that makes every lighter tea easier to read.</p>
+        </li>
+        <li>
+          <h3>Rinse between cups</h3>
+          <p>A sip of warm water and a minute's pause clears the tannins, so the next cup isn't flattened by the last.</p>
+        </li>
+        <li>
+          <h3>Finish at the top</h3>
+          <p>End with Nuwara Eliya, brewed cooler and shorter. Its florals only come through once your palate has slowed down.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="order" id="order" aria-labelledby="order-title">
+    <div class="wrap">
+      <div>
+        <h2 id="order-title">The Cloudline box</h2>
+        <p>Six 50 g tins of loose leaf, about 120 cups in all, with a fold-out altitude map and brewing card.</p>
+      </div>
+      <div class="order-cta">
+        <p class="price">$38<small>Free shipping on two or more boxes</small></p>
+        <a class="btn btn-solid" href="#order">Order the box</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>Cloudline Tea, packed in Kandy, Sri Lanka</span>
+    <span>Grown on six hillsides, tasted in one sitting</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const REGIONS = [
+    {name:"Ruhuna", lo:100, hi:600, color:"#4A1C0E", water:"100°C", steep:"4 to 5 min", milk:"Yes",
+     notes:"Thick, malty and nearly black in the cup, with a note of molasses. The leaf grows fast in the southern heat.",
+     short:"Malty, dark and heavy. Built for milk."},
+    {name:"Sabaragamuwa", lo:600, hi:900, color:"#5E2611", water:"100°C", steep:"4 min", milk:"Yes",
+     notes:"Honeyed and round, with a raisin sweetness. Rain-soaked valleys give it a body that holds up to sugar.",
+     short:"Honey and raisin, with a soft, full body."},
+    {name:"Kandy", lo:900, hi:1200, color:"#7C3A15", water:"98°C", steep:"3½ min", milk:"Either",
+     notes:"Bright copper and brisk. The classic everyday Ceylon: clean, strong and quick to wake you up.",
+     short:"Bright copper and brisk. The everyday Ceylon."},
+    {name:"Uva", lo:1200, hi:1500, color:"#985019", water:"95°C", steep:"3½ min", milk:"Optional",
+     notes:"Brisk, with a cooling wintergreen edge when the dry winds blow in July and August. Mellow the rest of the year.",
+     short:"Brisk, with a cool edge in the dry season."},
+    {name:"Dimbula", lo:1500, hi:1800, color:"#B06A23", water:"92°C", steep:"3 min", milk:"No",
+     notes:"Crisp and lively with a light jasmine lift. The best leaf is picked between January and March.",
+     short:"Crisp and lively, with a light jasmine lift."},
+    {name:"Nuwara Eliya", lo:1800, hi:2201, color:"#C99A45", water:"90°C", steep:"3 min", milk:"No",
+     notes:"Pale gold, delicate and floral, with a hint of cypress. Cold nights slow the leaf and concentrate the flavour.",
+     short:"Pale gold and floral. The lightest cup on the island."}
+  ];
+
+  const W = 1200, H = 520, BASE = 500, SCALE = 400 / 2300;
+  const yOf = a => BASE - a * SCALE;
+  const elev = t => 60 + 2190 * Math.pow(t, 1.85) + 70 * Math.sin(t * 19) * t * (1 - t) * 4;
+  const N = 300;
+  const pts = [];
+  for (let i = 0; i <= N; i++) { const t = i / N; pts.push([t * W, yOf(elev(t)), elev(t)]); }
+
+  const line = arr => arr.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const area = arr => line(arr) + ` L ${W} ${H} L 0 ${H} Z`;
+  const $ = id => document.getElementById(id);
+
+  $("hill-fill").setAttribute("d", area(pts));
+  $("hill-rows").setAttribute("d", area(pts));
+  $("ridge").setAttribute("d", line(pts));
+
+  const ridgeOf = f => { const a = []; for (let i = 0; i <= 120; i++) { const t = i / 120; a.push([t * W, yOf(f(t))]); } return area(a); };
+  $("back1").setAttribute("d", ridgeOf(t => 700 + 520 * Math.sin(t * 3.1 + 0.9) + 520 * t));
+  $("back2").setAttribute("d", ridgeOf(t => 1250 + 520 * Math.sin(t * 2.3 + 0.2) + 200 * t));
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const contours = $("contours");
+  for (let a = 300; a <= 2100; a += 300) {
+    const y = yOf(a);
+    const l = document.createElementNS(svgNS, "line");
+    l.setAttribute("x1", 0); l.setAttribute("x2", W); l.setAttribute("y1", y); l.setAttribute("y2", y);
+    const t = document.createElementNS(svgNS, "text");
+    let cross = W; for (const p of pts) if (p[2] >= a) { cross = p[0]; break; }
+    t.setAttribute("x", cross - 14); t.setAttribute("y", y - 6); t.setAttribute("text-anchor", "end");
+    t.textContent = a.toLocaleString("en-US") + " m";
+    contours.append(l, t);
+  }
+
+  const xForAlt = a => { for (const p of pts) if (p[2] >= a) return p[0]; return W; };
+  const regionFor = a => REGIONS.find(r => a >= r.lo && a < r.hi) || REGIONS[REGIONS.length - 1];
+  const fmt = n => n.toLocaleString("en-US");
+
+  // Region buttons
+  const regionWrap = $("regions");
+  REGIONS.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = r.name; b.dataset.name = r.name;
+    b.addEventListener("click", () => setAlt(Math.round((r.lo + Math.min(r.hi, 2200)) / 2 / 10) * 10));
+    regionWrap.append(b);
+  });
+
+  // Ladder, highest first
+  const ladder = $("ladder");
+  [...REGIONS].reverse().forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="elev">${fmt(r.lo)} to ${fmt(Math.min(r.hi, 2200))} m</span>
+      <div><h3>${r.name}</h3><p>${r.short}</p></div>
+      <span class="swatch" style="background:${r.color}" aria-hidden="true"></span>`;
+    ladder.append(li);
+  });
+
+  const slider = $("alt");
+  let current = null;
+  function render(a) {
+    const x = xForAlt(a), y = yOf(a);
+    $("dot").setAttribute("cx", x); $("dot").setAttribute("cy", y);
+    $("halo").setAttribute("cx", x); $("halo").setAttribute("cy", y);
+    const rl = $("read-line");
+    rl.setAttribute("x1", 0); rl.setAttribute("x2", x); rl.setAttribute("y1", y); rl.setAttribute("y2", y);
+    $("alt-out").textContent = fmt(a) + " m";
+    const r = regionFor(a);
+    if (r !== current) {
+      current = r;
+      $("r-name").textContent = r.name;
+      $("r-band").textContent = `${fmt(r.lo)} to ${fmt(Math.min(r.hi, 2200))} m`;
+      $("r-notes").textContent = r.notes;
+      $("r-water").textContent = r.water;
+      $("r-steep").textContent = r.steep;
+      $("r-milk").textContent = r.milk;
+      $("liquor").style.backgroundColor = r.color;
+      $("halo").style.fill = r.color;
+      regionWrap.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === r.name));
+    }
+  }
+  function setAlt(a) {
+    a = Math.max(100, Math.min(2200, a));
+    slider.value = a;
+    render(a);
+  }
+  slider.addEventListener("input", () => render(+slider.value));
+
+  // Click the hillside to read its altitude
+  const svg = $("hill-svg");
+  svg.addEventListener("click", e => {
+    const rect = svg.getBoundingClientRect();
+    const t = (e.clientX - rect.left) / rect.width;
+    setAlt(Math.round(elev(Math.max(0, Math.min(1, t))) / 10) * 10);
+  });
+
+  // One load moment: the ridge draws in, then the marker climbs to its starting height
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reading = $("reading");
+  const target = +slider.value;
+  if (reduce) {
+    reading.setAttribute("opacity", 1); setAlt(target);
+  } else {
+    const ridge = $("ridge");
+    const len = ridge.getTotalLength();
+    ridge.style.strokeDasharray = len; ridge.style.strokeDashoffset = len;
+    ["hill-fill", "hill-rows"].forEach(id => { $(id).style.opacity = 0; });
+    ridge.animate([{strokeDashoffset: len}, {strokeDashoffset: 0}], {duration: 1400, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards"});
+    ["hill-fill", "hill-rows"].forEach(id => $(id).animate([{opacity: 0}, {opacity: id === "hill-rows" ? .9 : 1}], {duration: 700, delay: 900, fill: "forwards"}));
+    setAlt(150);
+    setTimeout(() => {
+      reading.setAttribute("opacity", 1);
+      const start = performance.now(), from = 150, dur = 1500;
+      const step = now => {
+        const p = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        setAlt(Math.round((from + (target - from) * e) / 10) * 10);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 1300);
+  }
+})();
+</script>
+</body>
+</html>
